@@ -3758,6 +3758,21 @@ button,#hud button.btn,input{border:3px solid var(--ink);background:linear-gradi
 #hud #count{left:0;right:0;top:32%;text-align:center;font-size:90px;color:#ffd21f;-webkit-text-stroke:4px #1b1035;pointer-events:none;z-index:7}
 #hud #win{left:50%;top:50%;translate:-50% -50%;z-index:8;width:min(380px,94vw);text-align:center;background:linear-gradient(#ff9d00,#a3128f);border:6px solid #ffd21f;border-radius:24px;padding:18px;box-shadow:0 0 60px #ffd21f}#win h1{font-size:34px}#rank p{margin:6px}
 #up{position:fixed;left:0;right:0;top:40%;z-index:25;text-align:center;pointer-events:none;font-size:46px;color:#7cff6b;-webkit-text-stroke:2px #1b1035;animation:p 1.6s forwards}#up b{display:block;font-size:26px;color:#fff}
+
+/* UI refresh: clearer controls, less clutter */
+#hud #quest{display:none!important}
+#hud button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#hud button:focus-visible,#lobby button:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
+#hud .btn{min-width:64px;min-height:54px;border-radius:16px;font-weight:800;box-shadow:0 5px 0 #17255488,0 8px 20px #0004}
+#hud .btn:active,#hud button:active{filter:brightness(1.13);transform:scale(.96)}
+#hud #bs,#hud #be,#hud #bm,#hud #go,#hud #bp,#hud #bc,#hud #bv{border-radius:14px;font-weight:800;box-shadow:0 4px 12px #0005}
+#hud #money{border-radius:16px;backdrop-filter:blur(8px)}
+#hud #steps{border-radius:14px;backdrop-filter:blur(8px)}
+#hud #hint{pointer-events:none}
+#lobby button{min-height:46px;border-radius:13px;font-weight:800;cursor:pointer}
+#lobby input{min-height:44px;border-radius:12px}
+@media(max-width:600px){#hud .btn{min-width:60px;min-height:58px;font-size:15px}#hud #steps{font-size:12px}#hud #money{max-width:90vw}#hud #go{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#hud button{transition:none!important}}
 </style></head><body>
 <div id="lobby"><h1>黒田ロケット制作</h1><input id="name" maxlength="8" placeholder="なまえ"><canvas id="pv" width="360" height="360"></canvas><div id="cn"></div><div id="chars"></div>
 <input id="code" maxlength="12" placeholder="部屋の合言葉"><button id="make">みんなで遊ぶ</button><button id="solo">一人で遊ぶ</button><div id="rooms"></div><p id="msg"></p><small id="ok">3D素材を読み込み中…</small></div>
@@ -3771,7 +3786,7 @@ button,#hud button.btn,input{border:3px solid var(--ink);background:linear-gradi
 <button id="free">レバーを引く</button><button id="auto">オート</button><button id="bet" hidden></button><div id="pay"><i>7️⃣7️⃣7️⃣<b>30倍+JP</b></i><i>💎💎💎<b>8倍</b></i><i>🚀🚀🚀<b>4倍</b></i><i>🍌🍌🍌<b>2倍</b></i><i>⭐⭐<b>半分戻る</b></i></div><small>確率：777 1%、💎2%、🚀5%、🍌10%、⭐2つ25%、他ははずれ。賭け金の5%がジャックポットに貯まる</small><small>PC：右クリックでレバー</small><button id="sx">台を離れる</button></div>
 <div id="quit" class="modal"><h2>退出する？</h2><p>進み具合はこの端末に保存されます。同じ合言葉で再開できます。</p><button id="qy">保存して退出</button><button id="qn">続ける</button></div>
 <button id="bp">🕹<small id="bpt">ゲーセン</small></button>
-<div id="quest"></div><div id="count"></div><div id="win" hidden><h1>打ち上げ成功！</h1><div id="rank"></div><button id="next">次の大きいロケットを作る</button></div><div id="info" hidden></div><button id="go">🧭 行き先</button><button id="use" hidden></button>
+<div id="count"></div><div id="win" hidden><h1>打ち上げ成功！</h1><div id="rank"></div><button id="next">次の大きいロケットを作る</button></div><div id="info" hidden></div><button id="go">🧭 行き先</button><button id="use" hidden></button>
 <button class="btn" id="bw">作業</button><button class="btn" id="bj">跳ぶ</button><button class="btn" id="bh">叩く</button><button class="btn" id="bb">バナナ</button>
 <button id="bs">強化</button><button id="be">交流</button><button id="bm">音楽</button><canvas id="map" width="110" height="110"></canvas><button id="bc">変身</button><button id="bv">後ろ</button>
 <div id="hint"></div><div id="shop"><button id="close">閉じる</button><button data-k="t"></button><button data-k="a"></button><button data-k="f"></button><button data-k="g">近くの人に所持金の1割を渡す</button><button id="share">招待リンクをコピー</button></div>
@@ -4121,7 +4136,6 @@ function render(s){
   $('pb').style.width=r*100+'%';$('fv').style.width=(s.now<s.fever?(s.fever-s.now)/150:s.gauge/2.5)+'%';
   const h$=`<b>${fmt(p.m)}<em>円</em></b><span>鉱石 ${p.n[0]}/10</span><span>板 ${p.n[1]}</span><span>部品 ${p.n[2]}</span><span class="pw">⚡1回 ${fmt(power(p.t)*mult(s.f)*(1+.1*L(p,'pw')))}</span><span class="pw">⚙自動 ${fmt(auto(p.a)*mult(s.f)*(1+.1*L(p,'au')))}/秒</span>`;if($('money').innerHTML!==h$)$('money').innerHTML=h$;
   $('free').disabled=busy;$('cash').textContent=fmt(p.m);$('pot').textContent=fmt(s.pot||0);
-  const q=QUEST[p.q],qh=q?`<small>次にやること ${p.q+1}/${QUEST.length}</small>${q[0]}<u><s style="width:${Math.min(100,qv(p,s,q[1])/q[2]*100)}%"></s></u><small>${Math.min(qv(p,s,q[1]),q[2])}/${q[2]}　ほうび ${fmt(q[3])}円</small>`:'全ミッション達成！ ロケットを完成させよう';if($('quest').innerHTML!==qh)$('quest').innerHTML=qh;
   factory(s);
   const st$=p.n[0]<10&&!p.n[1]&&!p.n[2]?0:p.n[0]?1:p.n[1]?2:3;[...$('steps').children].forEach((e,i)=>e.className=i===st$?'on':'');
   $('list').textContent=Object.values(s.p).filter(q=>q.on).sort((a,b)=>b.done-a.done).map((q,i)=>`${i+1}. ${q.name} ${fmt(q.done)}`).join('\n');
